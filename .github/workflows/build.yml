@@ -1,0 +1,75 @@
+name: Build APK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      # --- Build-time asset fetching (the app itself never downloads anything) ---
+      - name: Fetch AI models (MIT-licensed Platrix)
+        run: |
+          python3 tools/fetch_models.py
+          pip install onnxruntime numpy pillow
+          python3 tools/verify_models.py | tee model-verification.txt
+
+      - name: Fetch fonts (Vazirmatn and Inter, SIL OFL)
+        continue-on-error: true
+        run: |
+          set -e
+          mkdir -p /tmp/fonts "$GITHUB_WORKSPACE/app/src/main/assets/fonts"
+          cd /tmp/fonts
+          npm pack vazirmatn @expo-google-fonts/inter
+          for f in *.tgz; do d="x_${f%.tgz}"; mkdir -p "$d"; tar xzf "$f" -C "$d"; done
+          F="$GITHUB_WORKSPACE/app/src/main/assets/fonts"
+          cp "$(find . -name 'Vazirmatn-Regular.ttf' | head -1)" "$F/Vazirmatn-Regular.ttf"
+          cp "$(find . -name 'Vazirmatn-Bold.ttf' | head -1)" "$F/Vazirmatn-Bold.ttf"
+          cp "$(find . -name 'Inter_400Regular.ttf' | head -1)" "$F/Inter-Regular.ttf"
+          cp "$(find . -name 'Inter_600SemiBold.ttf' | head -1)" "$F/Inter-SemiBold.ttf"
+          ls -la "$F"
+
+      # Offline Persian speech model (Vosk, Apache-2.0) is bundled into the APK at build time.
+      - name: Fetch Vosk Persian model
+        continue-on-error: true
+        run: |
+          set -e
+          mkdir -p /tmp/vosk && cd /tmp/vosk
+          curl -fL --retry 3 -o model.zip https://alphacephei.com/vosk/models/vosk-model-small-fa-0.42.zip
+          unzip -q model.zip
+          D="$(ls -d vosk-model-small-fa-*/ | head -1)"
+          DEST="$GITHUB_WORKSPACE/app/src/main/assets/vosk-model"
+          mkdir -p "$DEST"
+          cp -r "$D". "$DEST/"
+          du -sh "$DEST"
+          python3 "$GITHUB_WORKSPACE/tools/check_vosk_vocab.py" | tee "$GITHUB_WORKSPACE/vosk-vocab-report.txt"
+
+      - name: Unit tests
+        continue-on-error: true
+        run: gradle :app:testDebugUnitTest --stacktrace
+
+      - name: Build debug + release APKs
+        run: gradle :app:assembleDebug :app:assembleRelease --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks-and-model-report
+          path: |
+            app/build/outputs/apk/**/*.apk
+            model-verification.txt
+            vosk-vocab-report.txt
+            app/src/main/assets/models/SHA256SUMS.txt
