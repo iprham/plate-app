@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple calculator glyph: body, display, 3x4 key grid. Drawn inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- body -->
+    <path
+        android:fillColor="#ECEFF1"
+        android:pathData="M34,24 h40 a4,4 0 0 1 4,4 v52 a4,4 0 0 1 -4,4 h-40 a4,4 0 0 1 -4,-4 v-52 a4,4 0 0 1 4,-4 z" />
+    <!-- display -->
+    <path
+        android:fillColor="#4DB6AC"
+        android:pathData="M36,30 h36 a2,2 0 0 1 2,2 v10 a2,2 0 0 1 -2,2 h-36 a2,2 0 0 1 -2,-2 v-10 a2,2 0 0 1 2,-2 z" />
+    <!-- keys row 1 -->
+    <path android:fillColor="#546E7A" android:pathData="M36,50 h8 v7 h-8 z" />
+    <path android:fillColor="#546E7A" android:pathData="M50,50 h8 v7 h-8 z" />
+    <path android:fillColor="#FF8A65" android:pathData="M64,50 h8 v7 h-8 z" />
+    <!-- keys row 2 -->
+    <path android:fillColor="#546E7A" android:pathData="M36,61 h8 v7 h-8 z" />
+    <path android:fillColor="#546E7A" android:pathData="M50,61 h8 v7 h-8 z" />
+    <path android:fillColor="#FF8A65" android:pathData="M64,61 h8 v7 h-8 z" />
+    <!-- keys row 3 -->
+    <path android:fillColor="#546E7A" android:pathData="M36,72 h8 v7 h-8 z" />
+    <path android:fillColor="#546E7A" android:pathData="M50,72 h8 v7 h-8 z" />
+    <path android:fillColor="#FF8A65" android:pathData="M64,72 h8 v7 h-8 z" />
+</vector>
