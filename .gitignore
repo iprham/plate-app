@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+# Model weights and fonts are fetched at build time (tools/fetch_models.py, CI workflow).
+app/src/main/assets/models/*.onnx
+app/src/main/assets/fonts/*.ttf
